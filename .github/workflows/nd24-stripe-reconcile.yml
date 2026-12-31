@@ -1,4 +1,4 @@
-name: ND24 Stripe-Sandbox Abgleich (Probe)
+name: ND24 Stripe-Sandbox Abgleich
 on:
   workflow_dispatch:
 permissions: {}
@@ -6,13 +6,13 @@ concurrency:
   group: nd24-stripe-sandbox-reconcile
   cancel-in-progress: false
 jobs:
-  probe:
+  reconcile:
     if: github.repository == 'HajdarovacDennis/ND24-Handwerker-Online-Test' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 3
     environment: nd24-stripe-sandbox
     steps:
-      - name: Verify the sandbox worker without processing payments
+      - name: Run the sandbox reconciliation worker
         shell: bash
         env:
           ND24_WORKER_TOKEN: ${{ secrets.ND24_STRIPE_RECONCILE_TOKEN }}
@@ -28,18 +28,21 @@ jobs:
           if not re.fullmatch(r'[a-f0-9]{64}', token):
               sys.exit('STOPP: Worker-Token fehlt oder ist ungueltig.')
           url = 'https://opqpfgwqvtecmcgvvtpy.supabase.co/functions/v1/nd24-stripe-reconcile'
-          request = Request(url, data=b'{"probe":true}', headers={'Content-Type':'application/json', 'x-nd24-worker-token':token}, method='POST')
+          request = Request(url, data=b'{}', headers={'Content-Type':'application/json', 'x-nd24-worker-token':token}, method='POST')
           try:
-              with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=30) as reply:
+              with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=70) as reply:
                   raw = reply.read(2049)
                   if len(raw) > 2048 or reply.status != 200:
                       sys.exit('STOPP: Unerwartete Antwort.')
                   result = json.loads(raw)
           except HTTPError as ex:
-              sys.exit('STOPP: Abgleich-Probe HTTP '+str(ex.code))
+              sys.exit('STOPP: Abgleich HTTP '+str(ex.code))
           except Exception:
-              sys.exit('STOPP: HTTPS-Probe fehlgeschlagen.')
-          if result != {'ok':True, 'probe':True, 'enabled':False}:
-              sys.exit('STOPP: Worker nicht im erwarteten deaktivierten Zustand.')
-          print('OK: GitHub -> exakter Supabase-Sandbox-Worker, HTTP 200. Abgleich deaktiviert; keine Zahlung oder Transfer.')
+              sys.exit('STOPP: HTTPS-Abgleich fehlgeschlagen.')
+          fields = ('claimed','released','held','paid','stale','failed')
+          if not isinstance(result,dict) or set(result) != {'ok',*fields} or result['ok'] is not True or any(type(result[k]) is not int or not 0 <= result[k] <= 3 for k in fields):
+              sys.exit('STOPP: Ungueltige Abgleich-Antwort.')
+          if result['failed'] != 0 or sum(result[k] for k in fields[1:]) != result['claimed']:
+              sys.exit('STOPP: Abgleich nicht vollstaendig.')
+          print('OK: Sandbox-Abgleich '+json.dumps({k:result[k] for k in fields},separators=(',',':')))
           PY
