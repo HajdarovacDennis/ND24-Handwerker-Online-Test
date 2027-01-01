@@ -1,0 +1,7 @@
+/* Green availability-themed banner with an inseparable development qualification. */
+.nd24-ki-ready{background:#e8f5e9;color:#14532d;border-block:1px solid #b1dbb9;padding:10px 24px;display:flex;align-items:center;justify-content:center;gap:6px 16px;flex-wrap:wrap;text-align:center;line-height:1.45}
+.nd24-ki-ready strong{font-size:16px;font-weight:800}
+.nd24-ki-ready span{font-size:13px;font-weight:600}
+@media(max-width:600px){.nd24-ki-ready{padding:10px 14px;flex-direction:column;gap:3px}}
+
+.nd24-ki-ready a{color:inherit;text-decoration:underline;text-underline-offset:2px;font-size:13px;font-weight:700}

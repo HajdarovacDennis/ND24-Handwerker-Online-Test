@@ -16,6 +16,8 @@
 <link rel="stylesheet" href="./partner.css">
 <link rel="stylesheet" href="./nd24-ausbau-layout.css?v=online-test-v1">
 <link rel="stylesheet" href="./nd24-complaints-ui.css?v=online-test-v1">
+<link rel="stylesheet" href="./nd24-ki-partner.css">
+<script src="./nd24-ki-partner.js" defer></script>
 </head>
 
 <body class="nd24-ausbau nd24-partner">
@@ -231,6 +233,16 @@ Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
 <button type="button" class="btn secondary" id="endOthers" style="width:100%;min-height:48px;white-space:normal">Alle anderen Sitzungen abmelden</button>
 <p id="sessionInfo" role="status" aria-live="polite"></p>
 <p style="font-size:15px"><strong>Gerät verloren?</strong> Offene Sitzungen, Passkeys und Push-Abos sind getrennt. Prüfe oben deine Passkeys. Ein verlorenes Gerät kann weiterhin Push-Mitteilungen empfangen.</p>
+</details>
+<details class="nd24-ki-dispatch" id="nd24-ki-dispatch">
+<summary>Mein KI-Disponent</summary>
+<p class="nd24-ki-state">In Vorbereitung · Noch nicht verbunden</p>
+<p>Richte später deinen eigenen kompatiblen KI-Assistenten für die Disposition deines Betriebs ein. Die technische Verbindung und das Disponentenmandat müssen separat autorisiert werden.</p>
+<label for="nd24-ki-prompt-partner">Kopiertext für deinen KI-Assistenten</label>
+<textarea id="nd24-ki-prompt-partner" readonly rows="9" spellcheck="false">Unterstütze mich als KI-Disponent für meinen Betrieb bei NOTDIENST24. Verwende ausschließlich die Werkzeuge, die mein ausdrücklich autorisierter NOTDIENST24-Connector aktuell anbietet. Lies zuerst die Dienstbeschreibung und die aktuelle Werkzeugliste. Halte dich an die Berechtigungen meines Betriebskontos. Unterscheide offene Anfragen, eigene Angebote und bereits beauftragte Einsätze. Stelle mir Vorschläge für Priorisierung, Angebote und Disposition zusammen; verwende ausschließlich bestätigte Serverpreise. Erfinde keine offenen Aufträge, Kontaktdaten, Monteurverfügbarkeit oder Ankunftszeiten. Ohne passende Werkzeuge und persönliche Freigabe keine verbindlichen Angebote, Terminbestätigungen, Zahlungen oder Änderungen. Frage nicht nach Passwort, OTP, API-Schlüssel oder Token im Chat.</textarea>
+<button type="button" class="nd24-ki-copy" id="nd24-ki-copy-partner">Prompt kopieren</button>
+<p class="nd24-ki-feedback" id="nd24-ki-status-partner" role="status" aria-live="polite"></p>
+<p>Der Text ist keine Freigabe und stellt keine Verbindung her. Keine Zugangsdaten oder Einmalcodes an den Assistenten weitergeben.</p>
 </details>
 <div id="nd24RefreshSlot"></div></section><div id="partnerOperations">
 <div id="nd24PartnerSettings" hidden>

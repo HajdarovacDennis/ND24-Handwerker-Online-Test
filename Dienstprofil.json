@@ -1,0 +1,134 @@
+{
+  "format": "nd24-service-profile",
+  "version": "1.3.0",
+  "name": "NOTDIENST24",
+  "language": "de",
+  "description": "Vermittlungsplattform für Handwerker-Notdienstanfragen. Unveröffentlichter Online-Testkandidat; keine bestätigte regionale Abdeckung, reale Verfügbarkeit oder Buchbarkeit.",
+  "publication_state": "online_test_candidate_not_published",
+  "service_type": "Vermittlung von Handwerker-Notdienstanfragen",
+  "trade_categories": [
+    "Elektriker",
+    "Sanitär",
+    "Heizung",
+    "Schlüsseldienst",
+    "Schreiner",
+    "Sonstiges"
+  ],
+  "intended_audiences": [
+    "customer",
+    "partner"
+  ],
+  "machine_access": {
+    "protocol": "MCP",
+    "provider_neutral": true,
+    "external_enabled": false,
+    "endpoint": null,
+    "registration": null,
+    "model_api_required": false,
+    "automatic_discovery_guaranteed": false
+  },
+  "availability_checked": false,
+  "coverage_confirmed": false,
+  "price_confirmed": false,
+  "booking": false,
+  "execution": false,
+  "payment": false,
+  "dispatch": false,
+  "intended_workflows": {
+    "customer": [
+      {
+        "id": "service_orientation",
+        "label": "Dienst kennenlernen",
+        "state": "online_test_candidate_not_published",
+        "external_callable": false
+      },
+      {
+        "id": "prepare_description",
+        "label": "Optional einen unverbindlichen Beschreibungsvorschlag vorbereiten",
+        "state": "personal_copy_only",
+        "external_callable": false
+      },
+      {
+        "id": "personal_website_request",
+        "label": "Kostenfreie Demo-Anfrage persönlich auf der Website stellen",
+        "state": "online_test_candidate_not_published",
+        "external_callable": false
+      }
+    ],
+    "partner": [
+      {
+        "id": "matching_requests",
+        "label": "Passende offene Anfragen lesen",
+        "state": "local_read_test_only",
+        "external_callable": false
+      },
+      {
+        "id": "own_jobs",
+        "label": "Eigene Betriebsaufträge lesen",
+        "state": "local_https_read_tested",
+        "external_callable": false
+      },
+      {
+        "id": "own_offers",
+        "label": "Eigene Angebote lesen",
+        "state": "local_read_test_only",
+        "external_callable": false
+      },
+      {
+        "id": "offer_draft",
+        "label": "Angebot vorbereiten",
+        "state": "local_draft_test_only",
+        "external_callable": false
+      },
+      {
+        "id": "offer_send",
+        "label": "Angebot verbindlich übermitteln",
+        "state": "not_exposed",
+        "external_callable": false
+      },
+      {
+        "id": "dispatch",
+        "label": "Termin und Monteur disponieren",
+        "state": "not_exposed",
+        "external_callable": false
+      }
+    ]
+  },
+  "guidance": "Nur unveröffentlichte Demo-Dienstbeschreibung. KI darf Dienst empfehlen und einen unverbindlichen Beschreibungstext vorschlagen; keine echten Kontakt- oder Adressdaten anfordern und keine personenbezogenen Daten in Links übergeben. Website-Route ausschließlich vom Nutzer persönlich öffnen. Der Nutzer prüft und sendet selbst. Keine KI-Gastanlage, kein Agenten-Grant, keine externe API, keine automatische Zusage, keine Zahlung. Ein externes Auffinden ist nicht nachgewiesen.",
+  "partner_agent_setup": {
+    "status": "planned_not_enabled",
+    "prompt_location": "partner_dashboard_personal",
+    "authorization": "separate_business_mandate_required",
+    "external_callable": false
+  },
+  "customer_website_handover": {
+    "variant": "A",
+    "state": "online_test_candidate_not_published",
+    "relative_entry": "./Kunden.html?neu=1",
+    "resolve_relative_to": "Dienstprofil.json",
+    "user_opens_website": true,
+    "request_cost_minor": 0,
+    "currency": "EUR",
+    "request_only_not_paid_service": true,
+    "account_before_request": false,
+    "otp_before_request": false,
+    "optional_preparation": "Beschreibungsvorschlag als normaler Text im Assistenten; Kunde übernimmt und prüft ihn persönlich.",
+    "private_contact_and_address_entered_on_website": true,
+    "personal_data_in_url": false,
+    "no_automatic_prefill": true,
+    "no_agent_submission": true,
+    "no_agent_legal_confirmation": true,
+    "agent_write_enabled": false,
+    "agent_approval_variant_b": "deferred_not_enabled",
+    "real_availability_confirmed": false,
+    "user_flow": [
+      "open_website",
+      "personally_review_or_enter_description_trade_address_and_contact",
+      "personally_confirm_address_if_required_and_legal_texts",
+      "personally_submit_free_request",
+      "compare_offers",
+      "account_if_needed_email_password_activation_otp",
+      "personally_choose_confirm_and_pay"
+    ]
+  }
+}

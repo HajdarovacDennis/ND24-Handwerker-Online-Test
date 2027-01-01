@@ -1,0 +1,11 @@
+/* Only the new Partner-Persoenliches information block. */
+.nd24-ki-dispatch{margin:16px 0;padding:16px;border:1px solid #d5deea;background:#f6f9fc;border-radius:14px;color:#17212b}
+.nd24-ki-dispatch>summary{cursor:pointer;font-size:18px;font-weight:700;line-height:1.4;padding:2px 0}
+.nd24-ki-dispatch h3{margin:12px 0 6px;font-size:16px}
+.nd24-ki-dispatch p{margin:10px 0;line-height:1.55}
+.nd24-ki-dispatch .nd24-ki-state{font-weight:700;color:#79521b}
+.nd24-ki-dispatch label{display:block;font-weight:700;margin:14px 0 8px}
+.nd24-ki-dispatch textarea{display:block;box-sizing:border-box;width:100%;min-height:180px;padding:12px;border:1px solid #b9c5d3;border-radius:9px;background:#fff;color:#17212b;font:14px/1.55 Arial,sans-serif;resize:vertical}
+.nd24-ki-dispatch .nd24-ki-copy{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#c51c25;color:white;border:0;border-radius:9px;padding:10px 16px;font:700 15px Arial,sans-serif;cursor:pointer;margin-top:12px}
+.nd24-ki-dispatch .nd24-ki-copy:focus-visible,.nd24-ki-dispatch textarea:focus-visible,.nd24-ki-dispatch summary:focus-visible{outline:2px solid #375c94;outline-offset:3px}
+.nd24-ki-dispatch .nd24-ki-feedback{min-height:22px;font-size:14px}
