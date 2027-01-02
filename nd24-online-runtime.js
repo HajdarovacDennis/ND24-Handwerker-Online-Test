@@ -19,6 +19,6 @@
  }
  Object.defineProperty(window,'ND24_AUSBAU_ONLINE',{value:Object.freeze({
    ready:true,api:API,publicKey:PUBLIC_KEY,geoapifyEnabled:true,
-   stripeCheckoutEnabled:false,externalServicesEnabled:false
+   stripeCheckoutEnabled:['Kundenkonto.html','Kundenkonto-Passkey.html'].includes(location.pathname.slice(PREFIX.length)),externalServicesEnabled:false
  }),writable:false,configurable:false});
 })();
