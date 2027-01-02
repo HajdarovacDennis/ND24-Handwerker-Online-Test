@@ -244,6 +244,16 @@ Bei laufenden verbindlichen Aufträgen ist die Löschung nicht möglich.
 <p class="nd24-ki-feedback" id="nd24-ki-status-partner" role="status" aria-live="polite"></p>
 <p>Der Text ist keine Freigabe und stellt keine Verbindung her. Keine Zugangsdaten oder Einmalcodes an den Assistenten weitergeben.</p>
 </details>
+<details id="nd24ConnectBox" hidden style="margin:16px 0;padding:16px;background:#f6f9fc;border:1px solid #d5deea;border-radius:14px">
+<summary style="cursor:pointer;font-weight:700;font-size:18px">Stripe-Konto für Auszahlungen (Testmodus)</summary>
+<p>Richte dein eigenes Stripe-Testkonto ein. Die Verifizierung erfolgt sicher auf der Stripe-Seite. Verwende nur Testdaten. Es werden keine echten Zahlungen ausgelöst.</p>
+<p id="nd24ConnectStatus" role="status" aria-live="polite">Status wird geprüft …</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" class="btn secondary" id="nd24ConnectStart" hidden disabled>Stripe-Konto einrichten</button>
+<button type="button" class="btn secondary" id="nd24ConnectRefresh">Status prüfen</button>
+</div>
+<p class="muted">Nach der Rückkehr von Stripe bitte erneut anmelden. Notdienst24 prüft dann den tatsächlichen Status.</p>
+</details>
 <div id="nd24RefreshSlot"></div></section><div id="partnerOperations">
 <div id="nd24PartnerSettings" hidden>
 
@@ -559,7 +569,7 @@ Weitere Tage anzeigen
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script src="./nd24-complaints-ui.js?v=online-test-v1"></script>
-<script src="./partner.js?v=online-test-v1"></script>
+<script src="./partner.js?v=online-test-connect-v1"></script>
 
 <script src="./nd24-ausbau-layout.js?v=online-test-v1"></script>
 </body>

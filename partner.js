@@ -96,6 +96,96 @@ let seenConfirmedOrders=null;
 
 let currentUser=null;
 let partner=null;
+// ND24 Connect sandbox: within existing partner-memory-session closure.
+let nd24ConnectOwner=null, nd24ConnectGen=0, nd24ConnectBusy=false, nd24ConnectState=null;
+let nd24ConnectReturn=['return','refresh'].includes(initialAuthUrl.searchParams.get('stripe_connect'));
+function nd24ConnectIdentity(){
+ return !recoveryMode&&!sessionClosed&&!accountDeleteBusy&&!accountStateUncertain&&
+   currentUser&&partner?.status==='approved'&&partner.user_id===currentUser.id ? currentUser.id+':'+partner.id:null;
+}
+function nd24ConnectReset(){
+ nd24ConnectGen++;
+ nd24ConnectOwner=null;
+ nd24ConnectBusy=false;
+ nd24ConnectState=null;
+ $('nd24ConnectBox').hidden=true;
+ $('nd24ConnectBox').open=false;
+ $('nd24ConnectStatus').textContent='Status wird geprüft …';
+ $('nd24ConnectStart').hidden=true;
+ $('nd24ConnectStart').disabled=true;
+ $('nd24ConnectRefresh').disabled=false;
+}
+function nd24ConnectPaint(){
+ const owner=nd24ConnectIdentity();
+ if(owner!==nd24ConnectOwner)nd24ConnectReset();
+ nd24ConnectOwner=owner;
+ $('nd24ConnectBox').hidden=!owner;
+ const start=$('nd24ConnectStart');
+ start.hidden=!owner||!['not_started','continue'].includes(nd24ConnectState);
+ start.textContent=nd24ConnectState==='continue'?'Verifizierung fortsetzen':'Stripe-Konto einrichten';
+ start.disabled=start.hidden||nd24ConnectBusy;
+ $('nd24ConnectRefresh').disabled=!owner||nd24ConnectBusy;
+}
+const nd24ConnectMessages={
+ not_started:'Noch kein Stripe-Testkonto eingerichtet.',
+ continue:'Stripe-Verifizierung noch nicht abgeschlossen. Du kannst sie fortsetzen.',
+ ready:'Stripe-Testkonto bereit für Transfers und Auszahlungen. Weitere ND24-Voraussetzungen gelten weiterhin.',
+ existing_ready:'Dein bereits zugeordnetes Stripe-Testkonto ist bereit.',
+ existing_review:'Vorhandenes Stripe-Testkonto benötigt Prüfung durch Notdienst24. Es wird kein zweites Konto erstellt.',
+ review_required:'Die Kontoerstellung muss durch Notdienst24 abgeglichen werden. Bitte nicht erneut anlegen.'
+};
+async function nd24ConnectAction(action){
+ nd24ConnectPaint();
+ const owner=nd24ConnectOwner;
+ if(!owner||nd24ConnectBusy||(action==='start'&&!['not_started','continue'].includes(nd24ConnectState)))return;
+ const gen=nd24ConnectGen;
+ const valid=()=>nd24ConnectGen===gen&&nd24ConnectIdentity()===owner;
+ nd24ConnectBusy=true;
+ nd24ConnectPaint();
+ $('nd24ConnectStatus').textContent=action==='start'?'Stripe wird vorbereitet …':'Stripe-Status wird geprüft …';
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(!valid())return;
+  if(error||!data?.session?.access_token||data.session.user.id!==currentUser.id)throw Error('session');
+  if(SUPABASE_URL!=='https://opqpfgwqvtecmcgvvtpy.supabase.co')throw Error('target');
+  const r=await window.fetch(SUPABASE_URL+'/functions/v1/nd24-stripe-connect',{
+   method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},
+   body:JSON.stringify({action}),redirect:'error',cache:'no-store',credentials:'omit'
+  });
+  const result=await r.json().catch(()=>null);
+  if(!valid())return;
+  if(r.status===403&&result?.code==='ND24_SESSION_REVOKED'){closeRevokedSession();return;}
+  if(!r.ok||result?.ok!==true){
+   nd24ConnectState=null;
+   $('nd24ConnectStatus').textContent=result?.code==='CONNECT_NOT_ENABLED'?'Stripe-Einrichtung ist noch nicht freigegeben.':
+    'Stripe-Status nicht sicher bestätigt. Bitte zuerst „Status prüfen“; kein neues Konto manuell anlegen.';
+   return;
+  }
+  if(result.state==='redirect'&&action==='start'){
+   const u=new URL(result.url);
+   if(u.origin!=='https://connect.stripe.com'||u.username||u.password||u.hash||!u.pathname.startsWith('/setup/'))throw Error('link');
+   if(valid())window.location.assign(u.href);
+   return;
+  }
+  if(!Object.prototype.hasOwnProperty.call(nd24ConnectMessages,result.state))throw Error('state');
+  nd24ConnectState=result.state;
+  $('nd24ConnectStatus').textContent=nd24ConnectMessages[result.state];
+  if(result.state==='ready')void refreshAllJobs();
+ }catch{
+  if(valid()){
+   nd24ConnectState=null;
+   $('nd24ConnectStatus').textContent='Stripe-Verbindung nicht bestätigt. Bitte Status erneut prüfen.';
+  }
+ }finally{
+  if(valid()){nd24ConnectBusy=false;nd24ConnectPaint();}
+ }
+}
+$('nd24ConnectStart').addEventListener('click',()=>void nd24ConnectAction('start'));
+$('nd24ConnectRefresh').addEventListener('click',()=>void nd24ConnectAction('status'));
+$('nd24ConnectBox').addEventListener('toggle',()=>{
+ if($('nd24ConnectBox').open&&nd24ConnectIdentity()&&!nd24ConnectState)void nd24ConnectAction('status');
+});
+
 let jobsTimer=null;
 let authBusy=false;
 let accountDeleteBusy=false;
@@ -743,6 +833,8 @@ function showView(view){
  $('pageHeading').hidden=view==='dashboard';
 
  if(view!=='dashboard'){
+
+  nd24ConnectReset();
 
   selectWorkspaceTab('orders');
 
@@ -2845,6 +2937,15 @@ async function loadPartnerOnce(){
  $('online').disabled=!approved||accountDeleteBusy;
 
  renderAccountControls();
+ if(approved&&nd24ConnectReturn&&!recoveryMode){
+  nd24ConnectReturn=false;
+  const u=new URL(window.location.href);
+  u.searchParams.delete('stripe_connect');
+  history.replaceState(history.state,'',u.href);
+  selectWorkspaceTab('personal');
+  $('nd24ConnectBox').open=true;
+  void nd24ConnectAction('status');
+ }
 
  if(deleted){
 
@@ -4421,6 +4522,8 @@ function accountDeleteMessage(text,type=''){
 }
 
 function renderAccountControls(){
+
+ nd24ConnectPaint();
 
  const deleted=partner?.status==='deleted';
 
